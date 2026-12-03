@@ -24,6 +24,9 @@ func main() {
 		MaxRectH:   200,
 	}
 	strips, rects, err := generator.RandomMSPPDataset(params)
+	if err != nil {
+		panic(err)
+	}
 
 	// Pack rectangles into strips using skyline algo.
 	var solution mspp.Solution
