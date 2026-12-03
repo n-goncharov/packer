@@ -1,50 +1,66 @@
 package main
 
 import (
-	"fmt"
+	"encoding/json"
+	"os"
+	"path/filepath"
+	"time"
 
-	"github.com/n-goncharov/packer/internal/item"
+	"github.com/n-goncharov/packer/internal/generator"
 	"github.com/n-goncharov/packer/internal/mspp"
 	"github.com/n-goncharov/packer/internal/mspp/skyline"
+	"github.com/n-goncharov/packer/internal/result"
 )
 
 func main() {
-	// Init rectangles.
-	rectangles := []item.Rect{
-		{Width: 14, Height: 1},
-		{Width: 13, Height: 2},
-		{Width: 12, Height: 3},
-		{Width: 11, Height: 4},
-		{Width: 10, Height: 5},
-		{Width: 9, Height: 6},
-		{Width: 8, Height: 7},
-		{Width: 7, Height: 8},
-		{Width: 6, Height: 8},
-		{Width: 5, Height: 10},
-		{Width: 4, Height: 11},
-		{Width: 3, Height: 12},
-		{Width: 2, Height: 13},
-		{Width: 1, Height: 14},
+	// Init strips and rectangles.
+	params := generator.MSPPParams{
+		StripCount: 3,
+		MinStripW:  5,
+		MaxStripW:  40,
+		RectCount:  100,
+		MinRectW:   20,
+		MinRectH:   20,
+		MaxRectH:   200,
 	}
-
-	// Init strips.
-	strips := []mspp.Strip{
-		{Width: 13},
-		{Width: 14},
-		{Width: 15},
-	}
+	strips, rects, err := generator.RandomMSPPDataset(params)
 
 	// Pack rectangles into strips using skyline algo.
-	solution, err := skyline.NewPacker().Pack(rectangles, strips)
+	var solution mspp.Solution
+	packer := skyline.NewPacker()
+	var runs int64
+	start := time.Now()
+	for time.Since(start) < 50*time.Millisecond {
+		solution, err = packer.Pack(strips, rects)
+		if err != nil {
+			panic(err)
+		}
+		runs++
+	}
+
+	// Save result.
+	res := result.PackResult{
+		Algorithm:   packer.Name(),
+		DurationNs:  time.Since(start).Nanoseconds() / runs,
+		FitValue:    solution.FitVal,
+		Strips:      strips,
+		PackedRects: solution.PackedRects,
+	}
+
+	jsonBytes, err := json.MarshalIndent(res, "", "  ")
 	if err != nil {
-		fmt.Println(err)
 		panic(err)
 	}
 
-	// Print results.
-	for _, i := range solution.PackedRects {
-		fmt.Println(i)
+	timestamp := time.Now().Format("2006-01-02_15-04-05.000")
+	dirPath := filepath.Join("results", "random", timestamp)
+	err = os.MkdirAll(dirPath, os.ModePerm)
+	if err != nil {
+		panic(err)
 	}
 
-	fmt.Println(solution.FitVal)
+	err = os.WriteFile(filepath.Join(dirPath, packer.Name()+".json"), jsonBytes, 0644)
+	if err != nil {
+		panic(err)
+	}
 }

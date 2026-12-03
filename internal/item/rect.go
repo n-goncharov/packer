@@ -3,7 +3,8 @@ package item
 import "fmt"
 
 type Rect struct {
-	Width, Height int
+	Width  int `json:"width"`
+	Height int `json:"height"`
 }
 
 func (r Rect) String() string {
@@ -15,8 +16,9 @@ func (r Rect) String() string {
 }
 
 type PackedRect struct {
+	X int `json:"x"`
+	Y int `json:"y"`
 	Rect
-	X, Y int
 }
 
 func (p PackedRect) String() string {

@@ -8,9 +8,6 @@ import (
 	"github.com/n-goncharov/packer/internal/mspp"
 )
 
-// TODO Add tests (especially fuzzing).
-// TODO Add GoDoc for all the written code.
-
 var (
 	ErrInvalidInput = errors.New("invalid input")
 )
@@ -23,8 +20,8 @@ func NewPacker() *Packer {
 	return &Packer{}
 }
 
-func (p *Packer) Pack(rects []item.Rect, strips []mspp.Strip) (mspp.Solution, error) {
-	if err := validate(rects, strips); err != nil {
+func (p *Packer) Pack(strips []mspp.Strip, rects []item.Rect) (mspp.Solution, error) {
+	if err := validate(strips, rects); err != nil {
 		return mspp.Solution{}, fmt.Errorf("%w: %v", ErrInvalidInput, err)
 	}
 
@@ -43,7 +40,11 @@ func (p *Packer) Pack(rects []item.Rect, strips []mspp.Strip) (mspp.Solution, er
 	}, nil
 }
 
-func validate(rects []item.Rect, strips []mspp.Strip) error {
+func (p *Packer) Name() string {
+	return "skyline"
+}
+
+func validate(strips []mspp.Strip, rects []item.Rect) error {
 	// Find width of the widest strip.
 	var maxWidth int
 	for _, s := range strips {
@@ -88,7 +89,7 @@ func packRects(skylines []skyline, rects []item.Rect) ([]item.PackedRect, int) {
 		unpackedIdxs = unpackedIdxs[:len(unpackedIdxs)-1]
 
 		// Pack best-fit rectangle on the target segment.
-		packedRect := packRect(rects[rectIdx], &skylines[skylineIdx], segmentIdx)
+		packedRect := packRect(&skylines[skylineIdx], segmentIdx, rects[rectIdx])
 		packedRects = append(packedRects, packedRect)
 		packedFlags[unpackedIdx] = true
 		packedCount++
@@ -156,10 +157,9 @@ func bestFitUnpackedIdx(rects []item.Rect, unpackedIdxs []int, segments []segmen
 	return bestIdx
 }
 
-func packRect(rect item.Rect, skyline *skyline, segmentIdx int) item.PackedRect {
+func packRect(skyline *skyline, segmentIdx int, rect item.Rect) item.PackedRect {
 	segm := skyline.segments[segmentIdx]
 	skyline.place(segmentIdx, rect.Width, rect.Height)
-
 	return item.PackedRect{
 		Rect: rect,
 		X:    segm.x,
