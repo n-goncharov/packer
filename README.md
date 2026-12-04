@@ -4,7 +4,8 @@
 
 ### Prerequisites
 
-- `Go 1.27.4+`
+- **Go** `1.27.4+`
+- **Web browser** with JavaScript enabled (to view generated HTML visualizations)
 
 ### Running
 

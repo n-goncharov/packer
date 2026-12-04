@@ -15,9 +15,27 @@
     const chartDom = document.getElementById('chart');
     const myChart = echarts.init(chartDom);
 
+    const padLeft = 60, padRight = 40, padTop = 60, padBottom = 50;
+
+    const availW = chartDom.clientWidth - padLeft - padRight;
+    const availH = chartDom.clientHeight - padTop - padBottom;
+
+    const scale = Math.min(availW / renderData.totalWidth, availH / renderData.maxHeight);
+
+    const gridW = renderData.totalWidth * scale;
+    const gridH = renderData.maxHeight * scale;
+
+    const gridLeft = padLeft + (availW - gridW) / 2;
+
     const option = {
         title: {
             text: renderData.title
+        },
+        grid: {
+            left: gridLeft,
+            top: padTop,
+            width: gridW,
+            height: gridH
         },
         tooltip: {
             trigger: 'item',
