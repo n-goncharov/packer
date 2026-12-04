@@ -7,8 +7,9 @@ import (
 
 type PackResult struct {
 	Algorithm   string            `json:"algorithm"`
+	Dataset     string            `json:"dataset"`
 	DurationNs  int64             `json:"duration_ns"`
-	FitValue    int               `json:"fit_value"`
+	FitVal      int               `json:"fit_val"`
 	Strips      []mspp.Strip      `json:"strips"`
 	PackedRects []item.PackedRect `json:"packed_rects"`
 }

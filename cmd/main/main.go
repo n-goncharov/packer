@@ -9,19 +9,21 @@ import (
 	"github.com/n-goncharov/packer/internal/generator"
 	"github.com/n-goncharov/packer/internal/mspp"
 	"github.com/n-goncharov/packer/internal/mspp/skyline"
+	"github.com/n-goncharov/packer/internal/render"
 	"github.com/n-goncharov/packer/internal/result"
+	"github.com/pkg/browser"
 )
 
 func main() {
 	// Init strips and rectangles.
 	params := generator.MSPPParams{
 		StripCount: 3,
-		MinStripW:  5,
-		MaxStripW:  40,
-		RectCount:  100,
-		MinRectW:   20,
-		MinRectH:   20,
-		MaxRectH:   200,
+		MinStripW:  60,
+		MaxStripW:  120,
+		RectCount:  30,
+		MinRectW:   1,
+		MinRectH:   15,
+		MaxRectH:   80,
 	}
 	strips, rects, err := generator.RandomMSPPDataset(params)
 	if err != nil {
@@ -44,8 +46,9 @@ func main() {
 	// Save result.
 	res := result.PackResult{
 		Algorithm:   packer.Name(),
+		Dataset:     "random",
 		DurationNs:  time.Since(start).Nanoseconds() / runs,
-		FitValue:    solution.FitVal,
+		FitVal:      solution.FitVal,
 		Strips:      strips,
 		PackedRects: solution.PackedRects,
 	}
@@ -63,6 +66,16 @@ func main() {
 	}
 
 	err = os.WriteFile(filepath.Join(dirPath, packer.Name()+".json"), jsonBytes, 0644)
+	if err != nil {
+		panic(err)
+	}
+
+	// Visualize packing in the browser.
+	htmlPath := filepath.Join(dirPath, packer.Name()+".html")
+	if err = render.SaveHTML(htmlPath, res); err != nil {
+		panic(err)
+	}
+	err = browser.OpenFile(htmlPath)
 	if err != nil {
 		panic(err)
 	}

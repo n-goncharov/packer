@@ -27,6 +27,7 @@ func RandomRects(count, minW, maxW, minH, maxH int) ([]item.Rect, error) {
 	rects := make([]item.Rect, count)
 	for i := range rects {
 		rects[i] = item.Rect{
+			ID:     i + 1,
 			Width:  minW + rand.Intn(maxW-minW+1),
 			Height: minH + rand.Intn(maxH-minH+1),
 		}
